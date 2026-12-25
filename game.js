@@ -708,9 +708,16 @@
 
       if (ev.state === 'visible' && ms >= ev.hideAt) {
         ev.state = 'gone';
+        const gr = gateRects[ev.gate];
+        const oldCombo = combo;
         if (ev.kind === 'foe') {
           combo = 0;
           gatePulses[ev.gate] = 0.5;
+          spawnFloatingText(gr.cx, gr.top - 44, oldCombo >= 3 ? 'STREAK LOST' : 'ESCAPED', '#ff9da6');
+          playTone(170, 0.12, 'sine', 0.035, 130);
+        } else {
+          spawnFloatingText(gr.cx, gr.top - 44, 'GOOD HOLD', '#9ae0ff');
+          playTone(740, 0.12, 'sine', 0.035, 880);
         }
       }
     }
@@ -973,6 +980,7 @@
     if (visibleEv) {
       const reactionMs = Math.max(0, evMs - visibleEv.showAt);
       const wasPreaimed = Boolean(visibleEv.preaimed);
+      const oldMult = Logic.multiplier(combo);
       const res = Logic.scoreHit({
         kind: visibleEv.kind,
         reactionMs,
@@ -986,6 +994,7 @@
 
       const gr = gateRects[visibleEv.gate];
       if (visibleEv.kind === 'foe') {
+        const mult = Logic.multiplier(combo);
         stats.hits++;
         stats.reactionTotal += reactionMs;
         if (wasPreaimed) stats.preaimed++;
@@ -999,6 +1008,10 @@
           '#ffe08a',
           wasPreaimed ? 'PRE-AIM' : Math.round(reactionMs) + ' ms'
         );
+        if (mult > oldMult) {
+          spawnFloatingText(gr.cx, gr.top - 44, '\u00d7' + mult + ' STREAK', '#ffe08a');
+          if (!isReducedMotion()) spawnBurst(gr.cx, gr.top - 44, '#ffe08a', 6, 0.55);
+        }
       } else {
         stats.friendsHit++;
         sfxHitFriend();

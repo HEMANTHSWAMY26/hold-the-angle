@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hold the Angle</title>
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <main id="app" class="app" data-screen="attract">
+    <canvas id="arena" aria-label="Hold the Angle game arena"></canvas>
+
+    <!-- Play HUD -->
+    <header id="hud" class="hud" aria-live="off" hidden>
+      <div class="hud-group">
+        <div class="hud-pill hud-time" aria-label="Time left">
+          <span class="hud-label">TIME</span>
+          <span id="hud-time" class="hud-value">45.0</span>
+        </div>
+        <div class="hud-pill" aria-label="Score">
+          <span class="hud-label">SCORE</span>
+          <span id="hud-score" class="hud-value">0</span>
+        </div>
+      </div>
+
+      <div class="hud-group hud-group-right">
+        <div class="hud-pill hud-streak" aria-label="Streak and multiplier">
+          <span class="hud-label">STREAK</span>
+          <span class="hud-value"><span id="hud-streak">0</span> <span id="hud-mult" class="hud-mult">&times;1</span></span>
+        </div>
+        <div id="hud-vs-wrap" class="hud-pill hud-vs" aria-label="Difference versus number one" hidden>
+          <span class="hud-label">VS #1</span>
+          <span id="hud-vs" class="hud-value">0</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Global Mute Toggle (hidden on board screen) -->
+    <button id="mute-btn" class="mute-btn" type="button" aria-label="Mute sound" aria-pressed="false" title="Toggle sound (M)">
+      <svg class="icon-sound-on" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+        <path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <svg class="icon-sound-off" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+        <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>
+        <path d="M16.5 9.5l5 5M21.5 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <span class="mute-key">M</span>
+    </button>
+
+    <!-- Screen: Attract -->
+    <section id="screen-attract" class="overlay screen-attract" aria-label="Title screen">
+      <div class="attract-card">
+        <div class="title-block">
+          <p class="eyebrow">45-SECOND CROSSHAIR CHALLENGE</p>
+          <h1 class="game-title">HOLD THE ANGLE</h1>
+        </div>
+
+        <ul class="howto-list" aria-label="How to play">
+          <li class="howto-item">
+            <span class="howto-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38">
+                <path d="M8 34V18a12 12 0 0 1 24 0v16" fill="#17142b" stroke="#ffbe4a" stroke-width="3.5" stroke-linejoin="round"/>
+                <path d="M13 33V19a7 7 0 0 1 14 0v14" fill="none" stroke="#ffe19c" stroke-width="1.5" stroke-dasharray="3 3"/>
+                <circle cx="20" cy="20" r="3" fill="#ffbe4a"/>
+              </svg>
+            </span>
+            <span class="howto-text"><strong>Gate glows:</strong> aim there</span>
+          </li>
+          <li class="howto-item">
+            <span class="howto-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38">
+                <polygon points="20,5 35,32 5,32" fill="#e63547" stroke="#ffd2d6" stroke-width="2.2" stroke-linejoin="round"/>
+                <polygon points="20,10 29,29 11,29" fill="#b81f33"/>
+                <circle cx="20" cy="23" r="5" fill="#210b12" stroke="#ff8f99" stroke-width="1.2"/>
+                <circle cx="20" cy="23" r="2.6" fill="#ffde8a"/>
+                <circle cx="20" cy="23" r="1.1" fill="#1b090e"/>
+              </svg>
+            </span>
+            <span class="howto-text"><strong>Red triangle drone:</strong> shoot</span>
+          </li>
+          <li class="howto-item">
+            <span class="howto-icon" aria-hidden="true">
+              <svg viewBox="0 0 40 40" width="38" height="38">
+                <circle cx="20" cy="20" r="12" fill="#2196f3" stroke="#96d7ff" stroke-width="1.8"/>
+                <ellipse cx="20" cy="20" rx="15" ry="5.5" fill="none" stroke="#ffffff" stroke-width="3" transform="rotate(-18 20 20)"/>
+                <circle cx="16.5" cy="15.5" r="2.6" fill="#d9f1ff"/>
+              </svg>
+            </span>
+            <span class="howto-text"><strong>Blue round courier:</strong> hold fire</span>
+          </li>
+        </ul>
+
+        <div class="attract-lower">
+          <div class="mini-board" aria-label="Today's top 5">
+            <div class="board-head">
+              <h2 class="board-title">TODAY'S TOP 5</h2>
+              <span id="attract-day" class="board-day"></span>
+            </div>
+            <ol id="attract-list" class="score-list"></ol>
+            <p id="attract-empty" class="board-empty">No scores yet today. Set the pace.</p>
+          </div>
+
+          <div class="attract-cta">
+            <button id="play-btn" class="btn btn-primary btn-play" type="button">PLAY</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen: Countdown -->
+    <section id="screen-countdown" class="overlay screen-countdown" aria-live="assertive" hidden>
+      <div class="countdown-badge">
+        <span id="countdown-num" class="countdown-num">3</span>
+      </div>
+    </section>
+
+    <!-- Screen: Result -->
+    <section id="screen-result" class="overlay screen-result" aria-label="Round results" hidden>
+      <div class="result-card">
+        <p class="eyebrow">ROUND COMPLETE</p>
+        <h2 id="result-title" class="result-rank-title">Rookie Lookout</h2>
+        <div class="result-score-row">
+          <span id="result-score" class="result-score">0</span>
+          <span id="result-rank" class="result-rank-badge">#1 TODAY</span>
+        </div>
+
+        <dl class="stats-grid" aria-label="Round statistics">
+          <div class="stat-box">
+            <dt>AVG REACTION</dt>
+            <dd id="stat-reaction">&mdash;</dd>
+          </div>
+          <div class="stat-box">
+            <dt>PRE-AIM</dt>
+            <dd id="stat-preaim">0%</dd>
+          </div>
+          <div class="stat-box">
+            <dt>DISCIPLINE</dt>
+            <dd id="stat-discipline">100%</dd>
+          </div>
+          <div class="stat-box">
+            <dt>CLEARED</dt>
+            <dd id="stat-cleared">0%</dd>
+          </div>
+        </dl>
+
+        <div id="tag-entry" class="tag-entry" hidden>
+          <p class="tag-prompt">TOP 10! ENTER YOUR TAG</p>
+          <div class="tag-picker" role="group" aria-label="3 character leaderboard tag">
+            <div class="tag-slot">
+              <button class="tag-step" type="button" data-slot="0" data-dir="1" aria-label="First character up">&#9650;</button>
+              <input id="tag-char-0" class="tag-input" type="text" inputmode="text" maxlength="1" value="A" autocomplete="off" spellcheck="false" aria-label="First character">
+              <button class="tag-step" type="button" data-slot="0" data-dir="-1" aria-label="First character down">&#9660;</button>
+            </div>
+            <div class="tag-slot">
+              <button class="tag-step" type="button" data-slot="1" data-dir="1" aria-label="Second character up">&#9650;</button>
+              <input id="tag-char-1" class="tag-input" type="text" inputmode="text" maxlength="1" value="A" autocomplete="off" spellcheck="false" aria-label="Second character">
+              <button class="tag-step" type="button" data-slot="1" data-dir="-1" aria-label="Second character down">&#9660;</button>
+            </div>
+            <div class="tag-slot">
+              <button class="tag-step" type="button" data-slot="2" data-dir="1" aria-label="Third character up">&#9650;</button>
+              <input id="tag-char-2" class="tag-input" type="text" inputmode="text" maxlength="1" value="A" autocomplete="off" spellcheck="false" aria-label="Third character">
+              <button class="tag-step" type="button" data-slot="2" data-dir="-1" aria-label="Third character down">&#9660;</button>
+            </div>
+            <button id="save-tag-btn" class="btn btn-save" type="button">SAVE</button>
+          </div>
+          <p id="tag-error" class="tag-error" role="alert" hidden></p>
+        </div>
+
+        <p id="tag-saved-msg" class="tag-saved-msg" role="status" hidden></p>
+
+        <div class="result-actions">
+          <button id="play-again-btn" class="btn btn-primary" type="button">PLAY AGAIN</button>
+          <button id="done-btn" class="btn btn-secondary" type="button">DONE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Screen: Board (#board for second monitor, no buttons) -->
+    <section id="screen-board" class="overlay screen-board" aria-label="Today's leaderboard" hidden>
+      <div class="full-board-card">
+        <div class="full-board-header">
+          <div>
+            <p class="eyebrow">HOLD THE ANGLE</p>
+            <h1 class="full-board-title">TOP 10 TODAY</h1>
+          </div>
+          <div id="board-day" class="full-board-day"></div>
+        </div>
+        <ol id="board-list" class="full-score-list"></ol>
+        <p id="board-empty" class="full-board-empty">Waiting for today's first run&hellip;</p>
+      </div>
+    </section>
+  </main>
+
+  <script src="./logic.js"></script>
+  <script src="./game.js"></script>
+</body>
+</html>

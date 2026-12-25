@@ -6,7 +6,9 @@ Most aim trainers test how fast you react. In a real match, the better skill is 
 
 ## Play
 
-Open `index.html` in a browser. There is nothing to install and it needs no internet.
+Play online: https://hemanthswamy26.github.io/hold-the-angle/
+
+Or open `index.html` in a browser. There is nothing to install and it needs no internet.
 
 - Shoot red drones. Faster is worth more.
 - Aim at the glowing gate before the target appears for a pre-aim bonus.
